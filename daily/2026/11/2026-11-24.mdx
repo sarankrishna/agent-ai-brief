@@ -1,0 +1,117 @@
+**Report date:** 2026-11-24 IST
+**Coverage:** 2026-11-23 05:00:00 IST to 2026-11-24 05:00:00 IST;
+**Retrieved:** 2026-11-24 05:00 IST
+
+## Three signals that should change your mental model
+
+## Ranked technical developments
+
+## Signals by track
+
+## Architecture patterns emerging
+
+## Research and implementation worth your time
+
+## Evidence footer
+### 1. Looped depth is being positioned as a distinct scaling lever
+
+Z.ai describes GLM-5.4 as a 750B model using a shared 28-layer block for two iterations. Per-token gated residual updates and a hybrid KV cache are intended to add iterative compute without replicating layer parameters. This shifts the architecture question from parameter count alone to the allocation of sequential inference compute. The post itself notes marathon-thinking loops; adaptive iteration remains future work.
+
+**Why it matters:** Depth-by-recurrence may offer a parameter-efficient route for long reasoning, but extra sequential passes may raise latency and serving complexity.
+
+**Architectural consequence:** Benchmark quality against end-to-end latency, token/compute budget, cache footprint, and failure-to-stop behavior, not capability claims alone.
+
+**Source:** [Z.ai: GLM-5.4](https://z.ai/blog/glm-5.4)
+
+### 2. Runtime containment aims to bridge vulnerability disclosure and patch rollout
+
+OpenAI and Cisco introduced Shirudo, an open-source eBPF runtime for testing and applying temporary shields to running Linux services. Their example is a controlled Java4Shell test against Elasticsearch. The deployment model includes operator approval, signature verification, kernel verifier checks, and TPM-backed records.
+
+**Why it matters:** This makes compensating controls programmable while avoiding a service restart, but expands the privileged runtime and change-control surface.
+
+**Architectural consequence:** Treat generated shields as code requiring workload tests, least privilege, signed artifacts, independent verification, rollback, and human deployment approval.
+
+**Source:** [OpenAI: OpenAI and Cisco introduce Shirudo](https://openai.com/index/introducing-shirudo/)
+
+### 3. Generalist robotics claims need open-world evaluation scrutiny
+
+X Square Robot reports WALL-OSS-1.0 achieved 55.1% zero-shot success over 312 evaluator-chosen real-robot tasks, and describes Lite/Nano variants plus an autoregressive-action approach. These are vendor-reported results, not an independently established deployment benchmark.
+
+**Why it matters:** Open-ended physical tasks expose data coverage, recovery, embodiment transfer, and safety constraints that scripted demos can obscure.
+
+**Architectural consequence:** Evaluate task selection, reset protocol, intervention rate, hardware variation, and safety envelopes alongside success rate.
+
+**Source:** [X Square Robot: WALL-OSS-1.0](https://x2robot.com/blogs/wall-oss-1-en/)
+
+## Ranked technical developments
+
+### 1. GLM-5.4 Loop Transformer
+
+- **Type:** Model architecture and research announcement.
+- **Evidence:** Primary company technical post, dated 2026-11-23.
+- **Maturity:** Announced model; API marked coming soon and weights planned after safety hardening.
+- **Why it matters:** The described 28-layer shared block is iterated twice, with gated updates, targeting greater effective depth without proportional parameter growth.
+- **Architecture read:** Continued training from a pretrained base avoids the stated shortfall of looped models trained from scratch under equal pretraining compute. Measure wall-clock inference cost and serving memory as well as quality.
+- **What is not proven:** Independent replication of “2T-3T comparable” capability, scaling returns, and production latency. Model weights are not yet released.
+- **Decision:** Track.
+- **Source:** [Z.ai technical post](https://z.ai/blog/glm-5.4)
+
+### 2. Shirudo eBPF runtime shields
+
+- **Type:** Open-source security tooling.
+- **Evidence:** Primary joint announcement by OpenAI; describes a controlled exploit demonstration.
+- **Maturity:** Project announced and open-sourced; broad operational reliability is not established by the example.
+- **Why it matters:** It proposes a temporary, inspectable mitigation path between exploit exposure and permanent patch deployment.
+- **Architecture read:** eBPF enforcement, a monitor/test mode, signed shields, kernel verification, and TPM-backed evidence form an auditable control chain. Keep policy generation separate from authorization to load.
+- **What is not proven:** General effectiveness across real workload diversity, false-positive rates, bypass resistance, and safe rollback at fleet scale.
+- **Decision:** Read deeply.
+- **Source:** [OpenAI announcement](https://openai.com/index/introducing-shirudo/)
+
+### 3. WALL-OSS-1.0 embodied model
+
+- **Type:** Robotics model/research release.
+- **Evidence:** Primary project announcement with a reported 312-task evaluation.
+- **Maturity:** Research release; validate availability, reproducibility, and hardware requirements from linked project materials before experimentation.
+- **Why it matters:** The reported zero-shot real-robot task breadth and recovery focus target generalization beyond task-specific demonstrations.
+- **Architecture read:** The VLA framing joins semantic interpretation to real-time control; smaller variants and streaming action generation address compute and control latency.
+- **What is not proven:** Independent replication, evaluation protocol robustness, distribution-shift safety, and production reliability.
+- **Decision:** Track.
+- **Source:** [X Square Robot announcement](https://x2robot.com/blogs/wall-oss-1-en/)
+
+### 4. IVE and Ivonnet document decision models
+
+- **Type:** Open-weight document-understanding models.
+- **Evidence:** Publisher-hosted technical release; reports Apache 2.0, model repositories, and benchmark results.
+- **Maturity:** Weights and inference code are described as available; benchmark claims are publisher-reported.
+- **Why it matters:** Returning option probabilities in one forward pass can replace multiple small classifiers or generative extraction calls for bounded decisions.
+- **Architecture read:** A vision-native decision model could simplify OCR-heavy document pipelines, while calibrated scores enable thresholds and abstention. Verify task schema and image preprocessing.
+- **What is not proven:** Independent benchmark reproduction, robustness across languages/scans, and calibration under production distribution shift.
+- **Decision:** Experiment.
+- **Source:** [Hugging Face: Meet IVE](https://huggingface.co/blog/QuentinJG/ive-release)
+
+## Signals by track
+
+- **Models:** GLM-5.4 explores iterative shared depth; capability comparisons remain vendor claims.
+- **Agents/security:** Shirudo pairs agent-assisted shield creation with operator-controlled deployment.
+- **Open source:** Shirudo is announced under BSD 2-Clause, with BPF programs dual-licensed BSD/GPL.
+- **Robotics:** WALL-OSS-1.0 reports zero-shot open-ended physical task results; independent evaluation remains important.
+- **Data/evaluation:** IVE emphasizes private new-domain tasks and probability calibration; inspect the benchmark protocol and reproduce.
+- **Developer tools/infrastructure:** No newer qualifying item verified in the checked primary pages for this window.
+- **Research:** No newly submitted paper independently verified in this scan.
+- **Enterprise/economics:** Decision-model framing suggests bounded classification may be economical versus free-form generation, but validate on local workload cost and error budgets.
+
+## Architecture patterns emerging
+
+- **More compute per parameter:** GLM-5.4 reuses a block for iterative refinement, while IVE frames small decision models as task consolidation. Evidence points to compute and interface specialization, not a single universal scaling recipe. **Implication:** select model shape by task and latency/error profile. **Architect’s question:** what is the measured cost per correctly resolved business decision?
+- **Constrained authority and measurable outputs:** Shirudo keeps shield deployment operator-controlled; IVE exposes option probabilities rather than unrestricted text. **Implication:** bounded outputs and explicit authorization can make AI components easier to audit. **Architect’s question:** where are abstention, review, rollback, and audit evidence enforced?
+
+## Research and implementation worth your time
+
+1. **GLM-5.4 technical post.** Read for the recurrent-depth design; inspect gating, cache sharing, and inference trade-offs. Weights are planned but not currently available according to the post; no independent reproduction verified.
+2. **Shirudo announcement and linked code/docs.** Inspect the VM quickstart, shield signing/loading, monitor mode, and rollback path. Open-source project announced; production fleet evidence not established by the controlled example.
+3. **WALL-OSS-1.0 announcement and evaluation references.** Inspect task sampling, robot embodiments, intervention/reset policy, and failure handling. The announcement points to benchmarks and project materials; independent replication was not verified here.
+4. **IVE release and model cards.** Inspect option limits, image handling, calibration, latency protocol, and leaderboard reproduction. Publisher says weights and inference code are available under Apache 2.0; validate exact artifacts before deployment.
+
+## Evidence footer
+
+Coverage: 2026-11-23 05:00:00 IST to 2026-11-24 05:00:00 IST. Retrieved 2026-11-24 05:00 IST. Retrieval used native Hermes web_search and web_extract. Selected claims were checked against primary publisher/project pages; numeric results and performance claims are attributed to those publishers, not treated as independently verified. No source-discovery or filtering counts are asserted. A source-map file was not present in this repository’s tracked file list; the scan used the skill’s primary-source hierarchy. The scan is selective, not exhaustive.
