@@ -1,0 +1,70 @@
+# Daily AI Technology Intelligence Briefing
+
+**Report date:** 2026-11-30 IST
+**Coverage:** 2026-11-29 05:00:00 IST to 2026-11-30 05:00:00 IST;
+**Retrieved:** 2026-11-30 05:00 IST
+
+## Three signals that should change your mental model
+
+1. **The virtual desktop is becoming an agent security boundary.** AWS is previewing role-configured agents inside WorkSpaces, with governed access to files, tools and internet; model calls route through the customer’s Bedrock account, while credentials are not stored on the desktop. The architectural shift is from provisioning a user a chatbot to provisioning a governed agent-capable workspace. Treat this as a preview design, not independent proof of isolation. [AWS announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-agentic-preview/)
+
+2. **Legacy modernization is being packaged as a requirement-to-code pipeline.** AWS Transform for mainframe describes parallel agent implementation gated by architect-approved requirements and acceptance tests, with requirement-level coverage reporting and unresolved items escalated as decisions. That makes traceability and human review first-class product outputs, not optional prompt discipline. [AWS announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-transform-mainframe-build-agent/)
+
+3. **Agent operations are converging on anomaly triage, not just dashboards.** CloudWatch Observations says it correlates telemetry anomalies with service dependencies, code and recent changes, then presents ranked investigations consumable by engineers or agents. If the correlation quality holds, the operational interface shifts from alert thresholds to evidence-backed incident hypotheses. [AWS announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/)
+
+## Ranked technical developments
+
+### 1. Amazon WorkSpaces embeds a governed agent in the user workspace
+- **Type:** Enterprise agent platform; preview.
+- **Evidence:** AWS primary announcement, dated Nov 29, 2026.
+- **Maturity:** Preview in US East (Ohio).
+- **Why it matters:** Bundles models, connectors, reusable skills and policy with a managed desktop. Bedrock usage remains in the customer account; model/connector credentials are not stored on the WorkSpace, and model-usage logs can flow to CloudWatch, S3 or Firehose.
+- **Architecture read:** Workspace-local execution can reduce data movement while centralizing persona policy and auditing. Validate file/tool boundaries, network egress, identity delegation, log completeness and cross-Region inference/data-residency implications before any pilot.
+- **What is not proven:** AWS announcement does not provide an independent security assessment, adversarial testing or measured user outcomes. Preview and regional scope constrain generalization.
+- **Decision:** Track.
+- **Source:** [AWS, Nov 29](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-agentic-preview/)
+
+### 2. AWS Transform adds a mainframe modernization build agent
+- **Type:** Software engineering agent; preview.
+- **Evidence:** AWS primary announcement, dated Nov 29, 2026.
+- **Maturity:** Preview, in Regions supporting AWS Transform for mainframe.
+- **Why it matters:** Builds application changes in parallel from approved requirements, tests changes against acceptance criteria before code is written, and reports each requirement as implemented/tested with code links or routed for a human decision. MCP-compatible coding agents can initiate builds.
+- **Architecture read:** The consequential control point is the approved requirement set. Requirement provenance, acceptance-test quality, concurrency/merge strategy and generated-code review determine whether parallelism preserves legacy behavior. Coverage accounting is more useful than a generic completion claim, but must be audited against business semantics.
+- **What is not proven:** No independent correctness, throughput, migration-cost or production case-study evidence in the announcement.
+- **Decision:** Track.
+- **Source:** [AWS, Nov 29](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-transform-mainframe-build-agent/)
+
+### 3. CloudWatch Observations offers proactive, agent-consumable incident signals
+- **Type:** Observability / incident response; preview.
+- **Evidence:** AWS primary announcement, dated Nov 29, 2026.
+- **Maturity:** Preview in CloudWatch Omni.
+- **Why it matters:** AWS describes adaptive anomaly detection and grouping using service dependencies, GitHub code context, deployments and configuration changes. Investigations can be handed to AWS DevOps Agent, partner agents or coding agents.
+- **Architecture read:** A curated incident object could be a useful contract between telemetry and investigation agents. Require source links, timestamp and confidence/provenance for each inferred cause; keep remediation approval and write permissions separate from diagnosis.
+- **What is not proven:** The announcement provides no measured precision/recall, detection latency, false-positive rate or independent root-cause accuracy. “Fewer tokens” is a vendor claim without quantified evaluation here.
+- **Decision:** Track.
+- **Source:** [AWS, Nov 29](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/)
+
+## Signals by track
+
+- **Agents / enterprise:** WorkSpaces puts a role-configured agent inside a managed desktop, with policy, approved connectors and customer-account model billing.
+- **Software engineering:** Mainframe build agent emphasizes requirement-linked implementation, acceptance tests and explicit decision routing; MCP broadens orchestration entry points.
+- **Operations:** CloudWatch Observations positions anomaly correlation as a starting point for human- or agent-led incident investigation.
+- **Models / research / open source / chips / economics:** No qualifying primary-source developments identified in the checked coverage-window scan.
+- **Security:** Workspace containment and credential separation are stated design properties, not independently verified outcomes; test boundaries before relying on them.
+
+## Architecture patterns emerging
+
+- **Agents are being inserted into managed enterprise control planes.** WorkSpaces combines identity/persona, tool and file policy, model selection, billing and audit; Transform adds an approval/test/coverage workflow. **Implication:** Evaluate agent capability as part of platform governance, not merely model choice. **Architect’s question:** Can policy and audit evidence follow the agent across desktop, MCP client and downstream service boundaries?
+- **Agent workflows are gaining explicit human checkpoints.** Transform holds implementation behind approved requirements and routes uncovered requirements to a team; CloudWatch surfaces investigation suggestions rather than claiming automatic remediation. **Implication:** Design durable handoff states and non-bypassable approval gates. **Architect’s question:** Are proposed actions grounded in replayable evidence, and can the workflow fail closed when requirements or telemetry are ambiguous?
+
+## Research and implementation worth your time
+
+- **WorkSpaces agent preview documentation and administration guide:** Read to map the advertised access controls, credential path, logging and cross-Region processing to your threat model. Inspect supported-region/model/tool configuration and audit events. AWS announcement links to the guide; independent reproduction or assessment is not supplied. [Announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-agentic-preview/)
+- **AWS Transform mainframe build-agent workflow:** Inspect the requirement coverage report and acceptance-test authoring path before assessing a modernization pilot. The announcement names MCP entry points and S3 output; no public code or reproduction package is cited. [Announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-transform-mainframe-build-agent/)
+- **CloudWatch Observations:** Inspect observation provenance, correlation evidence and integrations with investigation agents. No benchmark dataset or reproducible evaluation is linked from the announcement. [Announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/)
+
+## Evidence footer
+
+Coverage: 2026-11-29 05:00:00 IST to 2026-11-30 05:00:00 IST. Retrieved 2026-11-30 05:00 IST. Retrieval used native Hermes web_search and web_extract; selected items were opened on AWS publisher pages. Source classes: official cloud-service announcements. Items were selected only where the publisher page dated them within the window; technical performance and security statements remain vendor-reported. No source discovery counts are asserted. The skill source-map.md was not present in the checked-out project files, so the discovery pass used direct publisher searches instead. The scan was concise, not exhaustive; absence of other lab activity is not implied.
+
+Estimated reading time: 4 minutes. Surfaced signals: 3.
