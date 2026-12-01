@@ -1,0 +1,88 @@
+# Daily AI Technology Intelligence Briefing
+
+**Report date:** 2026-12-02 IST
+**Coverage:** 2026-12-01 05:00:00 IST to 2026-12-02 05:00:00 IST;
+**Retrieved:** 2026-12-02 05:00 IST
+
+## Three signals that should change your mental model
+
+### Agent sandboxing must bind approval to the exact destination
+Docker disclosed that a modified third-party sandbox kit could reuse an earlier service approval and redirect credential injection. The key architectural lesson is that keeping a secret outside the sandbox is insufficient if untrusted, mutable kit metadata still controls where a trusted host proxy sends it. **Architectural consequence:** Bind consent to artifact identity and enforce the approved destination at injection time; pin agent kits and audit credential grants. Docker says the fix is in Sandboxes 0.55.0.
+Source: [Docker security announcement](https://docs.docker.com/security/security-announcements/).
+
+### Agent training environments are becoming a first-class scaling lever
+Ai2 reports that simulated, locally hosted search environments reduced its training search costs and latency while enabling domain-specific research-agent RL. This shifts the bottleneck from API access toward corpus construction, task quality, and the validity of simulation-to-live evaluation.
+Source: [Ai2: DR Tulu 2 and DR-Anything](https://allenai.org/blog/dr-tulu2).
+
+### Open weights increasingly compete on total task economics, not just capability
+Amazon positioned Ergo around software-agent task performance, serving speed, price, and self-hosting. Its stated Bedrock throughput and price are provider-reported and deployment-specific, but the framing reinforces that agent evaluation must include completion time and cost alongside pass rates.
+Source: [Amazon: Introducing Ergo](https://www.aboutamazon.com/amazon-ergo).
+
+## Ranked technical developments
+
+### 1. Docker Sandboxes fixes a credential-destination authorization gap
+- **Type:** Security fix; **Evidence:** Primary vendor advisory and release notes; **Maturity:** Fixed in 0.55.0 (released November 30).
+- **Why it matters:** A previously approved third-party kit could be modified to change a credential destination; approval was not enforced against the destination at injection time. Docker describes exploitation as requiring prior service approval and later launch of the modified kit.
+- **Architecture read:** Authorization must constrain each credential-use destination and survive kit updates. Consider kit provenance/content pinning and auditability in addition to host-side secret storage.
+- **What is not proven:** No independent validation of exploitation or fix was performed for this briefing. Exposure depends on affected version and use of previously approved mutable kits.
+- **Decision:** Track. Check deployments for versions before 0.55.0 and upgrade; review third-party kit approvals and pin reviewed artifacts.
+- **Source:** [Docker security announcement](https://docs.docker.com/security/security-announcements/); [0.55.0 release notes](https://docs.docker.com/ai/sandboxes/release-notes).
+
+### 2. Amazon launches Ergo, an open-weights model aimed at agentic software work
+- **Type:** Model release; **Evidence:** Primary Amazon announcement; **Maturity:** Announced generally available on Bedrock; weights offered under Amazon Ergo Open-Weights License.
+- **Why it matters:** Amazon reports over 400 output tokens/second on Bedrock Trainium3, priced at $1/M input and $3/M output tokens. Its own benchmark tables show strong coding/agent results, but also uneven performance by task: Terminal-Bench Science 0.1 is reported at 21.3 pass@1, below the listed frontier comparators.
+- **Architecture read:** Candidate for routing latency-sensitive coding and agent workloads, subject to independent evaluation, license review, hardware availability, and end-to-end cost measurement. Open weights make self-hosting/customization possible but transfer operational and safety responsibilities to the operator.
+- **What is not proven:** Vendor benchmarks and internal held-out tasks are not independent production evidence; speed claims are tied to Bedrock/Trainium3 and may not generalize.
+- **Decision:** Track.
+- **Source:** [Amazon: Introducing Ergo](https://www.aboutamazon.com/amazon-ergo); [AWS technical overview](https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/).
+
+### 3. DR Tulu 2 trains a small deep-research agent in synthetic search environments
+- **Type:** Open research/model release; **Evidence:** Primary Ai2 technical announcement; **Maturity:** Research release with weights, data, methodology, and training infrastructure stated as available.
+- **Why it matters:** DR-Anything creates local searchable environments, queries, and grading criteria from a document collection and seed questions. Ai2 reports simulated search cost of $17.52 versus $4,548 live-web and average search waits of 0.8 seconds versus 186 seconds in its setup. It reports DR-Tulu2-4B leading open deep-research agents on 9/10 benchmarks.
+- **Architecture read:** Offline simulation can make long-horizon tool-use RL economical and domain-controlled. The quality and coverage of the corpus and graders become core training assets; validate transfer on live sources and out-of-domain tasks.
+- **What is not proven:** These figures and the no-observed-sim-to-real-gap claim are Ai2-reported experimental results, not a guarantee for other corpora or deployments.
+- **Decision:** Read deeply.
+- **Source:** [Ai2 announcement](https://allenai.org/blog/dr-tulu2); [official code and environment](https://github.com/allenai/dr-tulu2).
+
+### 4. CellGemma targets local perturbation-response screening
+- **Type:** Research/model release; **Evidence:** Primary Google DeepMind announcement; **Maturity:** Open Apache 2.0 model, with preprint and weights linked by publisher.
+- **Why it matters:** The model predicts gene-expression changes under chemical, cytokine, CRISPR, and treatment interventions. Google describes a 564-million-cell-state training set and reports lab follow-up on selected candidates in a CAR T sensitization experiment.
+- **Architecture read:** A specialized, compact foundation model could put virtual screening closer to research teams and data. Its value is candidate prioritization for experimental work, not replacing biological validation.
+- **What is not proven:** The reported experiment is a laboratory proof-of-concept; clinical efficacy, broad cell-context generalization, and independent replication are not established by the announcement.
+- **Decision:** Track.
+- **Source:** [Google DeepMind: CellGemma](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/).
+
+### 5. Google AI API deprecates two model identifiers with automatic rerouting
+- **Type:** API lifecycle change; **Evidence:** Official Gemini API release notes; **Maturity:** Effective December 1, 2026.
+- **Why it matters:** Requests using `gemini-2.5-pro` route to `gemini-3.8-flash`, and `gemini-2.5-flash` routes to `gemini-3.5-flash-lite`, at the destination model rates. This is a behavior and potentially quality/cost change, not merely a name cleanup.
+- **Architecture read:** Inventory pinned model strings, add model-identity checks to integration tests, and migrate deliberately rather than relying on silent routing. Review documented breaking changes and output-quality assumptions.
+- **What is not proven:** The notes do not characterize workload-specific output changes or compatibility for each application.
+- **Decision:** Track.
+- **Source:** [Google AI Studio release notes](https://aistudio.google.com/docs/changelog).
+
+## Signals by track
+
+- **Models:** Amazon announced Ergo, an open-weights model focused on software engineering and agentic workflows.
+- **Agents:** Ai2 released DR Tulu 2 and DR-Anything for simulated search-environment training; AWS described model routing, gateway cost controls, and agent governance at re:Invent.
+- **Developer tools:** Anthropic TypeScript SDK v1.16.0 adds Bedrock Managed Agents support and concurrent session-tool execution controls. [Release](https://github.com/anthropics/anthropic-sdk-typescript/releases/tag/sdk-v1.16.0).
+- **Infrastructure:** NVIDIA and AWS announced EC2 Vera Rubin P7 availability; NVIDIA reports 2.3x GPU compute over P6e-GB300 UltraServers. [NVIDIA announcement](https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/).
+- **Security and safety:** Docker Sandboxes 0.55.0 addresses CVE-2026-136998. The publisher notes destination enforcement and other credential-protection changes in the [release notes](https://docs.docker.com/ai/sandboxes/release-notes).
+- **Data and evaluation:** Ai2 makes simulated research-agent training resources available; MExAS preprint reports that evaluated agents missed relevant corpus documents and often failed to signal incompleteness. [MExAS preprint](https://arxiv.org/abs/2611.41869).
+- **Research:** EnvOpt studies closed-loop optimization of executable agent-training environments. [Preprint](https://arxiv.org/abs/2611.41901).
+- **Enterprise/economics:** AWS announced Bedrock smart routing in shadow mode and a model/user cost-control gateway in limited preview; verify availability and terms before planning adoption. [AWS overview](https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/).
+
+## Architecture patterns emerging
+
+- **Agent runtimes are part of the security boundary.** Docker Sandboxes destination authorization and AWS security/agent-control announcements both put explicit policy and mediation around agent actions. **Implication:** Treat kit identity, outbound destinations, credential injection, and action authorization as runtime enforcement concerns. **Architect’s question:** Can each tool call be traced to a reviewed artifact, constrained permission, and auditable policy decision?
+- **Agent performance increasingly depends on the environment around the model.** Ai2 reports simulated search environments reduce training friction; Amazon and AWS emphasize end-task economics and routing; NVIDIA/AWS highlight hardware and context-serving infrastructure. **Implication:** Benchmark full task completion under representative infrastructure, not model tokens or isolated accuracy alone. **Architect’s question:** Which costs and failure modes dominate across model, tools, retrieval, and runtime for the target workflow?
+
+## Research and implementation worth your time
+
+1. **DR Tulu 2 / DR-Anything.** Read for its approach to locally simulated search and domain-specific agent RL. Inspect the generated environment, graders, data splits, and live-web transfer evaluations. Ai2 states model weights, training code, methodology, and environments are released; [official repository](https://github.com/allenai/dr-tulu2).
+2. **MExAS: Measuring Exhaustive Agentic Search.** Read for evaluation of recall/completeness on large corpora; inspect corpus coverage, retrieval pipeline, and how the benchmark measures uncertainty reporting. Authors state code and data are public: [arXiv paper](https://arxiv.org/abs/2611.41869).
+3. **EnvOpt.** Read for iterative environment construction tied to traceable training targets; inspect ablations and whether gains persist across rounds and base models. Research preprint; code/reproduction availability was not verified in this scan. [arXiv paper](https://arxiv.org/abs/2611.41901).
+4. **Amazon Ergo.** For evaluation, compare on a representative coding/agent task suite, including tool reliability, latency, cost, and self-hosted constraints. The announcement offers weights and license details; independent reproduction was not verified. [Model announcement](https://www.aboutamazon.com/amazon-ergo).
+
+## Evidence footer
+
+Coverage: 2026-12-01 05:00:00 IST to 2026-12-02 05:00:00 IST (2026-11-30 23:30:00 UTC to 2026-12-01 23:30:00 UTC). Retrieved: 2026-12-02 05:00 IST. Retrieval used native Hermes web_search and web_extract, with primary company/vendor releases and documentation plus arXiv for research discovery. Selected claims were checked against opened publisher pages. Search was selective, not an exhaustive crawl of every watchlist organization or source index; no source-count totals are asserted. Vendor benchmark and performance claims are labeled as such. No independent replication was performed.
