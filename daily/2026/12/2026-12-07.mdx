@@ -1,0 +1,47 @@
+# Daily AI Technology Intelligence Briefing
+
+**Report date:** 2026-12-07 IST
+**Coverage:** 2026-12-06 05:00:00 IST to 2026-12-07 05:00:00 IST;
+**Retrieved:** 2026-12-07 05:00 IST
+
+## Three signals that should change your mental model
+
+### Frontier-model capability testing is becoming cryptographic risk management
+OpenAI and Anthropic say their researchers separately found mathematical weaknesses in internet cryptography while testing unreleased models. The firms say the findings do not affect NIST post-quantum standards and are not an immediate public threat, but they are restricting access and accelerating their own PQC migration to H1 2027. This is a concrete case where pre-release capability evaluation has direct infrastructure-security implications. [Primary statement](https://openai.com/index/joint-statement-recent-advances-cryptography).
+
+**Architectural consequence:** Treat cryptographic capability testing, controlled disclosure, and migration readiness as connected governance and platform concerns. The statement does not identify affected algorithms, methods, or discovery dates, so it does not support a specific remediation beyond established PQC migration guidance.
+
+## Ranked technical developments
+
+### 1. Labs connect advanced-model evaluations to cryptography migration
+- **Type:** Security and model-evaluation disclosure
+- **Evidence:** Tier 1, joint primary statement by OpenAI and Anthropic, dated December 5, 2026.
+- **Maturity:** Reported research findings; methods and exact discovery timelines withheld.
+- **Why it matters:** Both labs report independent discoveries of weaknesses in existing internet cryptography during tests of unreleased models. They say the findings are longstanding mathematical weaknesses, not an immediate public threat, and do not affect NIST PQC standards.
+- **Architecture read:** Capability evaluations can expose risks beyond conventional cyber misuse categories. Pair restricted access to sensitive findings with accelerated migration planning and safeguards against model-assisted attacks.
+- **What is not proven:** No affected algorithms, exploitability details, quantitative capability evidence, or independent validation are public. Do not infer that deployed systems are currently vulnerable to a new attack.
+- **Decision:** Track
+- **Source:** [OpenAI and Anthropic joint statement](https://openai.com/index/joint-statement-recent-advances-cryptography). See also [December 2 industry statement supporting PQC migration](https://openai.com/index/joint-statement-post-quantum-cryptography/).
+
+## Signals by track
+
+- **Models and safety:** Two frontier labs report cryptography-related findings from testing unreleased models; they withhold methods and exact timelines.
+- **Security and infrastructure:** The labs say they are advancing their own post-quantum migration to H1 2027, with critical systems sooner. Their separate December 2 statement, joined by other major technology companies, supports moving to NIST PQC standards.
+- **Developer tools, open source, research, and data/evaluation:** No additional qualifying primary-source development verified in this scan.
+
+## Architecture patterns emerging
+
+The scan produced one verified development, so there is not enough independent evidence to establish a cross-item architecture pattern.
+
+## Research and implementation worth your time
+
+1. **OpenAI and Anthropic, joint statement on cryptography.** Read for the disclosed scope and explicit limits: the findings do not affect NIST PQC standards, while the methods and exact timelines remain undisclosed. Inspect the stated H1 2027 migration commitment and increased model safeguards. No code, data, or reproducible method is provided.
+2. **Nine-company statement on PQC transition.** Read for the common implementation direction: move to NIST PQC algorithms and accelerate migration. It does not provide a migration playbook or organization-specific timeline. [Primary statement](https://openai.com/index/joint-statement-post-quantum-cryptography/).
+
+## Evidence footer
+
+- **Window:** 2026-12-06 05:00:00 IST to 2026-12-07 05:00:00 IST.
+- **Retrieval time:** 2026-12-07 05:00 IST.
+- **Retrieval method:** Native web_search and web_extract. Searched broad AI announcements and official OpenAI/Anthropic sources; extracted the joint primary statement and its related December 2 primary statement.
+- **Source classes:** Official company statements; search results used only for discovery.
+- **Evidence policy:** Selected claims were checked against opened primary sources. One development is included; no broader activity or completeness claim is implied. Limited scan: no source-map or comprehensive multi-source review is represented.
