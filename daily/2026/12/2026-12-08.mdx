@@ -1,0 +1,76 @@
+**Report date:** 2026-12-08 IST
+**Coverage:** 2026-12-07 05:00:00 IST to 2026-12-08 05:00:00 IST;
+**Retrieved:** 2026-12-08 05:00 IST
+
+## Three signals that should change your mental model
+
+1. **Colocated RL can reclaim nearly all GPU memory without restarting inference.** vLLM reports 3 MiB remaining per GPU after checkpointing a sleeping worker, with multi-second wake times. The important operational shift is process-state coordination between trainer, inference server, collectives and driver, not simply model placement. The broadest configurations remain experimental.
+
+2. **Agent hosting is becoming a control-plane/data-plane choice.** Microsoft Foundry now offers managed orchestration with compute on a customer-operated AKS cluster. That can change the trust boundary, but moves networking, node lifecycle, identity and capacity responsibilities to the customer.
+
+3. **Faster generation has direct agent-loop value, but benchmark claims still need independent reproduction.** NVIDIA highlighted block-diffusion text generation for agent workloads alongside open evaluation tooling. Token throughput is only one part of end-to-end agent latency and quality.
+
+## Ranked technical developments
+
+### 1. vLLM details GPU-state checkpointing for colocated RL
+
+- **Type:** Inference/runtime engineering report. **Evidence:** Primary technical post with measured experiments. **Maturity:** Some single-node tensor-parallel checkpointing support is on vLLM main; broader DP/EP and multi-node configurations rely on open patches and driver/NCCL constraints.
+- **Why it matters:** The reported setup reduces sleeping GPU memory from 16,730 MiB to 3 MiB per GPU; subsequent sleep/wake cycles take roughly 3–6 and 4–7 seconds. The authors report unchanged GSM8K scores within observed run variation. This can let an RL trainer use resources otherwise stranded by an idle inference server.
+- **Architecture read:** Treat sleep/wake as coordinated resource handoff. CUDA graph pools, CUDA contexts, NCCL peer registrations, host-pinned memory, NUMA placement and driver checkpoint/restore all affect whether it works. The 3 MiB result is not achieved by the merged single-node feature alone in every setup.
+- **What is not proven:** Generality across arbitrary models, drivers, topology and host-memory pressure; transparent migration to another node; or that the experimental full-stack patches are production-ready. The post documents residual first-wake outliers and unsupported cross-node memory cases.
+- **Decision:** Read deeply.
+- **Source:** [vLLM: vLLM Sleep Now Gives the Trainer the Whole GPU, Leaving Just 3 MiB](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu)
+
+### 2. Microsoft Foundry adds hosted-agent compute on customer AKS
+
+- **Type:** Managed-agent hosting deployment option. **Evidence:** Official Microsoft Foundry engineering/product post. **Maturity:** Public preview.
+- **Why it matters:** Foundry retains orchestration and invocation while sessions run as pods in lightweight VMs on a dedicated agent node pool in the customer cluster. This offers a middle path between fully managed compute and a self-built agent platform.
+- **Architecture read:** Separate service control plane from execution plane, while making cluster ownership explicit. Customers retain responsibility for networking, node pools, images, identities and monitoring. Plan capacity and isolation around per-session pods and Kata-based node requirements.
+- **What is not proven:** Preview availability, full feature parity or production economics. Container images, not source code, are deployed; memory snapshots are unsupported, and concurrency is bounded by node-pool capacity.
+- **Decision:** Track.
+- **Source:** [Microsoft Foundry: Hosted agents on your own AKS cluster, in public preview](https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/)
+
+### 3. NVIDIA spotlights open model and evaluation work at NeurIPS
+
+- **Type:** Research/model ecosystem update. **Evidence:** NVIDIA primary source; several capability and benchmark statements are vendor-reported. **Maturity:** Mixed: some named models and data are publicly available; other work is presented at the conference or described as forthcoming.
+- **Why it matters:** The post connects faster block-generation via Nemotron-Labs-Sigma with agent loops, and pairs model development with simulated-user evaluation (NeMo User Sim). It also highlights physical-world model/data evaluation and STRATA, an atmospheric surrogate.
+- **Architecture read:** Generation speedups may compound over multi-step agent trajectories, but evaluate total task latency, tool wait time, quality and serving throughput. For synthetic physical-AI data, model-based generation needs physics-aware filtering and downstream validation.
+- **What is not proven:** The reported “more than 16 tokens per pass,” model leaderboard ranks and 50x energy claim are not independent comparisons in this post. STRATA’s stated 24-hour, roughly 5-km simulation does not establish long-horizon climate-model replacement. Availability differs by artifact.
+- **Decision:** Track.
+- **Source:** [NVIDIA: Open Models Invite Researchers to Break Ground Across Fields](https://blogs.nvidia.com/blog/neurips-open-models-research/)
+
+### 4. AWS brings HyperPod EKS workflows and observability into SageMaker Studio
+
+- **Type:** ML platform operations update. **Evidence:** Official AWS technical post. **Maturity:** Announced for supported HyperPod EKS regions; depends on listed operators and add-ons.
+- **Why it matters:** Training submission, deployment, workload metrics/logs and queue priority are surfaced in Studio rather than split across manifests, kubectl, Grafana and CloudWatch.
+- **Architecture read:** The main gain is a more integrated operational interface over Kubernetes-backed workloads, not elimination of Kubernetes. YAML preview, ownership settings, queue priority and underlying operators remain material to governance and reproducibility.
+- **What is not proven:** Reduced incident resolution time or lower operational cost is asserted as rationale, not supported by comparative measurements in the post. Scope is EKS orchestration, not all HyperPod deployments.
+- **Decision:** Track.
+- **Source:** [AWS: Training, deployment, and observability for SageMaker HyperPod EKS in Studio](https://aws.amazon.com/blogs/machine-learning/introducing-training-model-deployment-and-observability-capabilities-for-sagemaker-hyperpod-eks-in-sagemaker-studio/)
+
+## Signals by track
+
+- **Models and inference:** NVIDIA’s NeurIPS post discusses Nemotron-Labs-Sigma block text generation and Nemotron-Cascade sequential domain training. Treat performance claims as vendor-reported.
+- **Agents:** NeMo User Sim is presented as an open-source simulated-user evaluation framework; inspect its scenario coverage before relying on it as a safety proxy.
+- **Developer tools and platforms:** Microsoft Foundry preview separates managed orchestration from customer AKS compute; AWS Studio integrates HyperPod EKS training/deployment operations.
+- **Infrastructure:** vLLM’s checkpoint-based sleep approach makes GPU memory sharing more practical for colocated RL, but capability depends on CUDA/NCCL/driver/topology details.
+- **Data and evaluation:** NVIDIA highlights PhyProbe for evaluating physical plausibility of generated video and WorldTrace for scene consistency; the post does not establish independent validation or broad transfer.
+- **Research:** A Lean proof optimization submission describes a budget-capped multi-agent harness with compiler-gated patches and rule-based search. It is a benchmark entry, not yet general evidence for software agents.
+- **Security and safety:** Microsoft’s AKS design identifies customer-owned network, identity and node responsibilities. Review least privilege, sandbox isolation, egress and audit paths before using hosted agents with sensitive tools.
+- **Research activity:** No newer qualifying OpenAI model announcement was verified on the checked official results in this window. The Dec 5 joint cryptography statement is outside the 24-hour coverage.
+
+## Architecture patterns emerging
+
+No cross-item architecture pattern is strong enough to claim from this scan. The vLLM work concerns low-level GPU state handoff; Microsoft and AWS announcements concern managed platform operations, and do not establish a shared design trend.
+
+## Research and implementation worth your time
+
+1. **vLLM GPU checkpointing for colocated RL.** Read for the release/restore lifecycle and the detailed limits around CUDA/NCCL resources. Inspect what is merged versus open or fork-only before planning a trial. The post links relevant code changes and an executable single-node path, but the broader setup is patch- and driver-dependent. [Technical post](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu)
+
+2. **UnderPar: A Budget-Capped LLM Agent Harness for Lean Proof Optimization.** Worth reading for its compiler-as-authoritative-gate pattern, deterministic local search before model calls, and explicit per-problem spend cap. Inspect the 60-problem Arena setup and the reported 47-problem runs; results are authors’ own and Lean-specific. Code is linked by the paper; independent reproduction is not established here. [arXiv:2612.07926](https://arxiv.org/abs/2612.07926)
+
+3. **NVIDIA NeMo User Sim and PhyProbe.** Inspect task construction, scoring, failure taxonomy and dataset/model licensing before adopting simulated users or physics filters. The company post links the open-source framework and research artifacts; independent reproductions were not checked. [NVIDIA NeurIPS research overview](https://blogs.nvidia.com/blog/neurips-open-models-research/)
+
+## Evidence footer
+
+Coverage: 2026-12-07 05:00:00 IST to 2026-12-08 05:00:00 IST. Retrieved: 2026-12-08 05:00 IST. Retrieval used native Hermes web_search and web_extract. Sources opened: official vLLM, NVIDIA, Microsoft and AWS posts, plus the arXiv paper page. Search results were discovery only; the selected announcements and paper details were checked against opened publisher pages. Product performance statements are attributed to their publishers; no independent benchmark reproduction was performed. This was a concise scan, not an exhaustive census, and no discovered/filtered item counts are asserted.
