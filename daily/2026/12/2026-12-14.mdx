@@ -1,0 +1,56 @@
+# Daily AI Technology Intelligence Briefing
+
+**Report date:** 2026-12-14 IST
+**Coverage:** 2026-12-13 05:00:00 IST to 2026-12-14 05:00:00 IST;
+**Retrieved:** 2026-12-14 05:00 IST
+
+## Three signals that should change your mental model
+
+### Citation checking is moving from binary verdicts to calibrated partial support
+An open research team reports a seven-model Qwen3 ensemble that labels citations as supported, partially supported, or unsupported, making the missing fact explicit instead of collapsing it into yes/no. The paper reports a macro-F1 of 0.749 on WiCE, but also reports higher false assurance than some frontier baselines and identifies a hard supported/partial boundary. Treat this as a benchmark contribution, not a dependable citation verifier.
+
+**Architectural consequence:** A production evidence pipeline should preserve atomic claim-to-span links and an abstain/partial state. A single entailment boolean hides exactly the omissions that this work measures.
+
+**Primary source:** [Partial Credit: open models that tell when a source only partly supports a claim](https://huggingface.co/blog/Rockerleo/partial-credit)
+
+### What changed in this window
+One technically relevant primary-source publication dated 13 December was verified. The publisher does not state a publication time, so its exact inclusion within the 05:00 IST boundary cannot be established. No other qualifying announcement was verified in the checked primary-source pages; this is not evidence that the organizations had no activity.
+
+## Ranked technical developments
+
+### 1. Partial Credit makes citation incompleteness a first-class evaluation target
+- **Type:** Open-model research / evaluation release
+- **Evidence:** Primary publisher post, dated December 13, 2026. The authors describe a WiCE evaluation with 358 claims and compare a seven-model Qwen3 vote against frontier models and a base model.
+- **Maturity:** Research release. The post links models, training/evaluation data and code; there is no independent replication established here.
+- **Why it matters:** Claims can be only partly supported even when a source is relevant. The authors report 0.749 macro-F1 for their ensemble, while reporting false assurance on 33 of 247 partly or unsupported examples. Their own analysis says the stronger frontier models are more cautious on that failure mode.
+- **Architecture read:** Retain claim decomposition, exact supporting sentence IDs, and a three-way verdict in evidence workflows. Make “partially supported” and abstention observable states, and separately evaluate false assurance versus supported recall. Seven-model voting adds inference cost and does not by itself establish better assurance.
+- **What is not proven:** Generalization beyond one English Wikipedia-derived benchmark/domain, robustness to noisy labels, or parity under symmetric training and prompting. The post explicitly notes that false assurance is not significantly below its base model and is higher than Claude Opus 5.5.
+- **Decision:** Track
+- **Source:** [Hugging Face research post](https://huggingface.co/blog/Rockerleo/partial-credit)
+
+## Signals by track
+
+- **Models and evaluation:** The Partial Credit release compares a seven-member Qwen3 ensemble with frontier systems on a 358-claim WiCE test set. Its own caveats make calibration and error-cost trade-offs more informative than the headline aggregate score.
+- **Agents and developer tools:** No qualifying new primary-source item verified in the checked pages for this coverage window.
+- **Infrastructure and chips:** No qualifying new primary-source item verified in the checked pages for this coverage window.
+- **Open source:** Model weights, datasets and training code are linked from the publisher post.
+- **Security and safety:** No new incident is included: a discovered advisory’s timing and underlying report could not be established as both authoritative and within this exact window.
+- **Enterprise and economics:** No qualifying new primary-source item verified in the checked pages for this coverage window.
+
+## Architecture patterns emerging
+
+No cross-item pattern is supported by at least two verified items in this window.
+
+## Research and implementation worth your time
+
+### Partial Credit: inspect the error trade-off, not just the score
+- **Why read:** It directly tests whether a cited source supports all parts of a claim, a meaningful gap in retrieval-augmented generation and research-assistant evaluation.
+- **Inspect:** The WiCE test protocol, supported/partial confusion, threshold (“safety dial”), sentence evidence, comparison asymmetry, and the documented limitations. The authors report that 31 partly supported claims were called supported by their submitted system.
+- **Code/data/reproduction:** The post links seven model repositories, training and evaluation datasets, and code on GitHub. It describes one dataset/domain and notes label noise and the need for a prepared blind audit; independent reproduction was not verified.
+- **Direct source:** [Publisher post and resource links](https://huggingface.co/blog/Rockerleo/partial-credit)
+
+## Evidence footer
+
+- **Window:** 2026-12-13 05:00:00 IST to 2026-12-14 05:00:00 IST.
+- **Retrieval:** Hermes native web_search and web_extract. Publisher page opened directly; primary-source pages checked across Google DeepMind, Google, Microsoft Research, OpenAI, Anthropic, Meta, NVIDIA, AWS, GitHub, Hugging Face and arXiv.
+- **Evidence policy:** The selected item is sourced to its publisher post. Claims and numbers above are the publisher’s reported results, not independently replicated. The post is date-stamped December 13 but gives no publication time, so boundary inclusion is uncertain. No discovered/filtered source counts are asserted.
