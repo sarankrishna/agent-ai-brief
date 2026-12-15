@@ -1,0 +1,83 @@
+# Daily AI Technology Intelligence Briefing
+**Report date:** 2026-12-16 IST
+**Coverage:** 2026-12-15 05:00:00 IST to 2026-12-16 05:00:00 IST;
+**Retrieved:** 2026-12-16 05:00 IST
+
+## Three signals that should change your mental model
+
+### Agent stacks are adding a dedicated decision layer
+Google and NVIDIA both announced decision models: fixed-choice outputs with probabilities rather than generated prose. This makes routing, policy checks, ranking and escalation explicit components rather than prompts buried inside a general-purpose agent. Architecturally, evaluate them as classifiers in the control plane, with calibrated thresholds, abstention paths and fallback models. Vendor benchmarks and claims are not independent production evidence.
+[Google: Gemini Decision 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/) · [NVIDIA: Nemotron 3.5 Decision](https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/)
+
+### Exploitability testing is shifting from static payloads to runtime adaptation
+OpenAI reports a model-driven NGINX HTTP/2 exploit that adapts to live heap state and achieved code execution in every reported trial where a conventional exploit failed. The practical change is to assess exploitability under realistic runtime conditions, not only from a static proof of concept. This is a vendor-reported test; it does not establish prevalence in the wild.
+[OpenAI: Dynamic Weird Machine Programming](https://openai.com/index/dynamic-weird-machine-programming/)
+
+### Evaluation and training environments are part of the model artifact
+Anthropic proposes embedded independent evaluations, while Baseten describes environment audits and multi-teacher distillation for Nibbling. Both underline that evidence quality depends on access to internal processes, trustworthy graders, audited environments and reproducible procedures, not only checkpoints or headline scores.
+[Anthropic: embedded evaluators](https://www.anthropic.com/news/policy-principles-embedded-evaluators) · [Baseten: Nibbling](https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/)
+
+## Ranked technical developments
+
+### 1. Gemini Decision 2 launches with multimodal decision scoring
+- **Type:** Model/API release. **Evidence:** Primary Google DeepMind blog. **Maturity:** Available in AI Studio; business preview.
+- **Why it matters:** The API returns probability scores for fixed questions over text, images, audio, video and PDFs; shared input can support many questions. Google reports 120–170 ms end-to-end latency and a tie for top position (79) on Artificial Analysis Decision Index.
+- **Architecture read:** A potentially useful low-latency decision service for multimodal routing, document checks and UI state verification. Test calibration, batching, tail latency and abstention on representative inputs.
+- **What is not proven:** Vendor evaluation results do not establish quality on your task or deployment SLAs.
+- **Decision:** Experiment. **Source:** [Google DeepMind](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/)
+
+### 2. NVIDIA releases open Nemotron 3.5 Decision, an 8B choice model
+- **Type:** Open model release. **Evidence:** Primary NVIDIA technical blog. **Maturity:** Available; weights and deployment options listed by NVIDIA.
+- **Why it matters:** It emits per-option probabilities; NVIDIA reports about 18 ms median latency per decision on RTX PRO 6000 and describes fast and accuracy modes. Open weights and post-training recipes create a self-hosted alternative for bounded decisions.
+- **Architecture read:** Separate inexpensive routing/guardrail decisions from generative work, but use policy enforcement and human review for high-consequence actions.
+- **What is not proven:** Reported latency is hardware- and workload-specific; vendor and partner evaluations need independent task-level replication.
+- **Decision:** Experiment. **Source:** [NVIDIA Technical Blog](https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/)
+
+### 3. OpenAI reports runtime-adaptive NGINX exploit testing
+- **Type:** Security research/incident analysis. **Evidence:** Primary OpenAI report; vulnerability identified as CVE-2026-123007, with fixes stated for NGINX Open Source 1.31.9 and 1.30.7. **Maturity:** Research demonstration; patch availability reported.
+- **Why it matters:** A model in the exploit loop may adapt to target state, weakening assumptions that difficult-to-reproduce bugs have low practical exploitability.
+- **Architecture read:** Patch affected versions, review exposure and add model-assisted exploitability testing to authorized security triage. Keep testing isolated, scoped and auditable.
+- **What is not proven:** One reported lab scenario does not quantify real-world exploitation or generalize to other bugs and environments.
+- **Decision:** Discuss. **Source:** [OpenAI](https://openai.com/index/dynamic-weird-machine-programming/)
+
+### 4. Baseten publishes Nibbling post-training recipe and environment audits
+- **Type:** Research/model-training release. **Evidence:** Primary Baseten/Base Labs post. **Maturity:** Report, weights and training materials announced as available.
+- **Why it matters:** The authors report multi-teacher on-policy distillation and token-efficiency gains, while detailing grader/environment audits and disaggregated rollout infrastructure.
+- **Architecture read:** For agentic RL, environment validity, rollout staleness and failure isolation are first-class system concerns. Inspect audit artifacts before reusing benchmarks.
+- **What is not proven:** Results are company-reported; gains on unseen tasks vary, with accuracy gains strongest on training-adjacent tasks.
+- **Decision:** Read deeply. **Source:** [Baseten](https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/)
+
+### 5. Anthropic advocates embedded independent frontier-model evaluation
+- **Type:** Safety/governance proposal. **Evidence:** Primary Anthropic policy post. **Maturity:** Proposal; Anthropic says its embedded evaluator work is experimental.
+- **Why it matters:** Ongoing evaluator access could expose evidence unavailable from public model cards, while raising hard questions about confidentiality, independence, qualifications and escalation.
+- **Architecture read:** Treat evaluability, access controls, evidence provenance and privacy-preserving incident investigation as components of assurance design.
+- **What is not proven:** This is an advocacy proposal, not an implemented legal framework or demonstrated consensus.
+- **Decision:** Track. **Source:** [Anthropic](https://www.anthropic.com/news/policy-principles-embedded-evaluators)
+
+### 6. Kimi K3.1 Pro becomes available in GitHub Copilot
+- **Type:** Developer-tool model availability. **Evidence:** Primary GitHub Changelog. **Maturity:** Generally available rollout, with plan and policy constraints.
+- **Why it matters:** Adds a third-party open-weight coding model through a managed developer platform, broadening model choice while usage is billed at per-token list rates.
+- **Architecture read:** Assess model governance, data handling, cost controls and enterprise enablement before allowing usage; it is off by default for Business and Enterprise.
+- **What is not proven:** Availability does not establish comparative coding quality.
+- **Decision:** Track. **Source:** [GitHub Changelog](https://blog.github.com/changelog/2026-12-15-kimi-k3-1-pro-is-now-available-in-github-copilot/)
+
+## Signals by track
+- **Models and agents:** Google and NVIDIA both introduced fixed-choice decision models for agent control loops.
+- **Developer tools:** GitHub Copilot added Kimi K3.1 Pro with usage-based billing and organization-level enablement controls.
+- **Security:** OpenAI reports runtime-adaptive exploit development; patch versions are identified in its post.
+- **Research and open source:** Baseten published a post-training recipe, environment audits and weights for Nibbling.
+- **Safety and governance:** Anthropic argues for ongoing embedded independent evaluation; key implementation questions remain open.
+- **Enterprise/economics:** Google states Gemini Decision 2 charges for shared input and no output tokens; validate actual request economics on target workloads.
+
+## Architecture patterns emerging
+1. **Decision models as a control-plane primitive.** Google and NVIDIA independently describe bounded decisions, probability outputs and agent-routing or scoring uses. Implication: isolate decision policies, calibrate thresholds and route low-confidence cases to a stronger model or human. Architect question: how will you monitor drift and validate probability calibration?
+2. **Evaluation infrastructure shapes capability claims.** Baseten emphasizes audited environments and graders; Anthropic proposes evaluator access into internal systems. Implication: preserve reproducible traces, independent checks and privacy-aware access boundaries. Architect question: can an evaluator reproduce the claimed result without uncontrolled access to sensitive data?
+
+## Research and implementation worth your time
+1. **Gemini Decision 2 API:** Read for multimodal shared-input scoring and its API shape. Inspect latency, confidence and multi-question billing behavior under your own workloads. Code example included in the post; independent reproduction not established. [Primary source](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/)
+2. **Nemotron 3.5 Decision:** Read for fast/accurate modes and open deployment options. Inspect the linked weights and NeMo recipes, then benchmark calibration and end-to-end routing cost. Code/weights are linked by NVIDIA; independent reproduction required. [Primary source](https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/)
+3. **Nibbling report and artifacts:** Read for environment auditing, multi-teacher on-policy distillation and disaggregated RL infrastructure. Inspect grader failure cases and the long/short rollout treatment; the post says weights and recipe are released, but verify the artifacts and reproduce before relying on reported gains. [Primary source](https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/)
+4. **OpenAI exploitability report:** Read for runtime feedback in exploit development and the defensive triage implications. Inspect test scope, reliability measures and patch details; reproduction is not independently established here. [Primary source](https://openai.com/index/dynamic-weird-machine-programming/)
+
+## Evidence footer
+Coverage: 2026-12-15 05:00:00 IST to 2026-12-16 05:00:00 IST. Retrieved: 2026-12-16 05:00 IST. Retrieval used native web_search and web_extract. Selected items are dated Dec 15, 2026 primary publisher pages opened directly; claims and dates are attributed to those publishers, and vendor-reported results are identified as such. No discovered/filtered source totals are asserted.
