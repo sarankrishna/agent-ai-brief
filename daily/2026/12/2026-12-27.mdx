@@ -1,0 +1,59 @@
+**Report date:** 2026-12-27 IST
+**Coverage:** 2026-12-26 05:00:00 IST to 2026-12-27 05:00:00 IST;
+**Retrieved:** 2026-12-27 05:00 IST
+
+## Three signals that should change your mental model
+
+1. **Open-weight agent models are competing on full workflows and serving economics, not just parameter count.** Ant says Ling-3.3-flash retains the Ling-3.2 560B total / 25B active scale while improving its internal agent and long-context throughput results. The useful question is whether these gains survive independent reproduction and production serving mixes.
+2. **Embodied-agent RL claims are becoming directly inspectable, but simulation transfer remains the boundary.** OpenMOSS publishes a full BF16 checkpoint and reports 76% on its five-track VLABench evaluation versus 23.89% for its base. Its own model card explicitly limits the result to the stated simulation setup.
+3. **Credential protection increasingly includes AI-provider secrets as first-class detector types.** GitHub expanded secret detection and push protection for Anthropic OAuth tokens, while adding detectors for Baseten API keys and other credential types. This improves one layer of defense, not incident response or secret hygiene as a whole.
+
+## Ranked technical developments
+
+### 1. Ant Group releases Ling-3.3-flash under MIT
+- **Type:** Model release; multimodal MoE
+- **Evidence:** Tier 1, official Ant announcement. The announcement is dated 2026-12-26.
+- **Maturity:** Released weights and model-card quickstarts for SGLang and vLLM; reported benchmark claims remain vendor-reported.
+- **Why it matters:** Ant reports 560B total parameters with 25B active, a 1M-token context, and text/image/video support. It reports 78.7% average cross-application goal completion versus 54.5% for Ling-3.2, 23.9% versus 17.4% on FrontierCode-AA 2.0, and up to 2.75x request throughput in its 128K–256K code-generation setup on 8× H20-3E GPUs with DSpark speculative decoding.
+- **Architecture read:** The reported combination of unchanged parameter scale, visual token compression, speculative decoding, and model/serving changes points to serving-path co-design as the lever. The 2.75x result is specifically for a long-context workload and named hardware, not a general throughput multiplier.
+- **What is not proven:** No independent reproduction is supplied in the announcement. Benchmark harness details, serving configuration beyond the named setup, and workload representativeness need examination before capacity planning. The “open-source” label is paired with MIT availability; inspect the actual artifact and its complete license materials before adoption.
+- **Decision:** Track
+- **Source:** [Ant Group announcement](https://www.antgroup.com/en/news-media/press-releases/1798263000000)
+
+### 2. GitHub adds AI-service credential detectors and expands default push protection
+- **Type:** Developer security control
+- **Evidence:** Tier 1, official GitHub Changelog, dated December 26, 2026.
+- **Maturity:** Available for public repositories and organization-owned private/internal repositories with GitHub Secret Protection, per GitHub.
+- **Why it matters:** Detectors now include Anthropic OAuth access/refresh tokens and client secrets, Baseten API keys, LogicMonitor SCIM tokens, and a Stone Pagamentos API key. With push protection enabled, Anthropic OAuth access/refresh tokens and client secrets are blocked by default. GitHub says public-repository Baseten API-key findings are reported to Baseten for revocation/rotation.
+- **Architecture read:** Treat repository scanning and pre-receive push protection as complementary controls. Confirm the feature entitlement, policy state, alert-routing ownership, and response playbook; detection does not by itself revoke exposed credentials.
+- **What is not proven:** The post does not quantify detector precision/recall or establish coverage for other credential forms. The default block applies only when push protection is enabled.
+- **Decision:** Discuss
+- **Source:** [GitHub Changelog](https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/)
+
+## Signals by track
+
+- **Models:** Ling-3.3-flash is the clearest primary-source model release found in this window; headline throughput and task scores are vendor-reported.
+- **Agents / robotics:** OpenMOSS model card exposes ETA-RL-27B simulation results and limitations; see research section. Its surfaced model listing says updated about 17 hours before retrieval, but the page does not give an exact publication timestamp.
+- **Developer tools / security:** GitHub expanded AI-provider secret detection and Anthropic-token push-protection defaults.
+- **Inference:** Ling results underline the importance of context-length and multimodal token handling; the cited throughput comparison is workload- and hardware-specific.
+- **Research / evaluation:** No new paper submission with a verified submission timestamp inside this 24-hour window was selected. Earlier papers below are included as further reading, not as fresh announcements.
+- **Infrastructure, enterprise, governance:** No newer qualifying item was verified from the checked primary pages in this window; this is not a claim that those publishers had no activity.
+
+## Architecture patterns emerging
+
+The daily sample is too small for a cross-item pattern claim. These are separate signals, not an established trend:
+
+- Ant’s model/serving co-optimization makes long-context throughput an explicit workload-specific design target.
+- GitHub’s detector expansion is a credential-specific push-time control; it does not establish broader input validation or runtime security.
+
+## Research and implementation worth your time
+
+1. **ETA-RL-27B model card** ([OpenMOSS on Hugging Face](https://huggingface.co/OpenMOSS-Team/ETA-RL-27B)). **Why read:** A concrete embodied-agent RLVR release with explicit task counts and limitations. **Inspect:** evaluation scripts and task splits behind the 438-task Full-Bench and 250-episode VLABench figures; verify prompt, verifier, and simulator assumptions. **Code/data/reproduction:** BF16 weights and model artifacts are available under Apache 2.0; the card describes a standardized evaluation, but independent physical-robot validation is not established.
+2. **Kernel Design Agents (KDA)** ([arXiv paper](https://arxiv.org/abs/2612.38337), [NVlabs repository](https://github.com/NVlabs/kda)). **Why read:** It treats kernel-agent optimization as an evaluation and workload-contract problem, rather than equating isolated microbenchmark wins with serving improvements. **Inspect:** task contract/judge isolation, shared GPU scheduling, reported end-to-end serving measurements, and upstream PR evidence. **Code/data/reproduction:** Authors link code, workflows, and skills in the repository; the paper is dated December 23, outside this report’s news window. Results are author-reported and warrant reproduction.
+
+## Evidence footer
+
+- **Window:** 2026-12-26 05:00:00 IST to 2026-12-27 05:00:00 IST (2026-12-25 23:30:00 UTC to 2026-12-26 23:30:00 UTC).
+- **Retrieval:** Native Hermes web_search and web_extract. Retrieved at 2026-12-27 05:00 IST.
+- **Source classes:** Official company announcement, official GitHub Changelog, official Hugging Face model card, arXiv paper/repository.
+- **Evidence policy:** Primary-source claims are attributed to their publishers; vendor/model-card benchmark figures are not independently validated here. Search snippets were discovery only. No discovered/filtered source totals are asserted.
